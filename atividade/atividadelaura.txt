@@ -1,0 +1,128 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Exercicio
+{
+    public string Musculo { get; set; }
+    public double Peso { get; set; }
+    public int Repeticoes { get; set; }
+
+    public Exercicio(string musculo, double peso, int repeticoes)
+    {
+        Musculo = musculo;
+        Peso = peso;
+        Repeticoes = repeticoes;
+    }
+
+    public override string ToString()
+    {
+        return $"{Musculo} | {Peso}kg | {Repeticoes} reps";
+    }
+}
+
+class SistemaTreino
+{
+    static Dictionary<string, Exercicio> dicionarioTreino = new Dictionary<string, Exercicio>();
+
+    static void Main()
+    {
+        int escolha = -1;
+        while (escolha != 0)
+        {
+            Console.WriteLine("\n=== MENU PRINCIPAL ===");
+            Console.WriteLine("1 - Cadastrar exercício");
+            Console.WriteLine("2 - Exibir exercícios");
+            Console.WriteLine("3 - Procurar exercício");
+            Console.WriteLine("4 - Filtrar por músculo");
+            Console.WriteLine("5 - Somar cargas");
+            Console.WriteLine("6 - Exercício mais pesado");
+            Console.WriteLine("7 - Excluir exercício");
+            Console.WriteLine("0 - Encerrar");
+
+            Console.Write("Opção: ");
+            if (!int.TryParse(Console.ReadLine(), out escolha)) continue;
+
+            switch (escolha)
+            {
+                case 1: CadastrarExercicio(); break;
+                case 2: MostrarExercicios(); break;
+                case 3: ProcurarExercicio(); break;
+                case 4: FiltrarMusculo(); break;
+                case 5: SomarPesos(); break;
+                case 6: MostrarMaisPesado(); break;
+                case 7: ExcluirExercicio(); break;
+            }
+        }
+    }
+
+    static void CadastrarExercicio()
+    {
+        Console.Write("Nome do exercício: ");
+        string nome = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(nome) || dicionarioTreino.ContainsKey(nome))
+        {
+            Console.WriteLine("Nome inválido ou já existente!");
+            return;
+        }
+
+        Console.Write("Músculo: ");
+        string musculo = Console.ReadLine();
+        Console.Write("Peso (kg): ");
+        double.TryParse(Console.ReadLine(), out double peso);
+        Console.Write("Repetições: ");
+        int.TryParse(Console.ReadLine(), out int reps);
+
+        dicionarioTreino.Add(nome, new Exercicio(musculo, peso, reps));
+        Console.WriteLine("Sucesso!");
+    }
+
+    static void MostrarExercicios()
+    {
+        if (dicionarioTreino.Count == 0) return;
+        foreach (var item in dicionarioTreino)
+            Console.WriteLine($"{item.Key} | {item.Value}");
+    }
+
+    static void ProcurarExercicio()
+    {
+        Console.Write("Nome: ");
+        string busca = Console.ReadLine();
+
+        if (dicionarioTreino.TryGetValue(busca, out Exercicio ex))
+            Console.WriteLine($"{busca} | {ex}");
+        else
+            Console.WriteLine("Não encontrado.");
+    }
+
+    static void FiltrarMusculo()
+    {
+        Console.Write("Músculo: ");
+        string filtro = Console.ReadLine().ToLower();
+
+        var filtrados = dicionarioTreino.Where(x => x.Value.Musculo.ToLower() == filtro);
+        foreach (var ex in filtrados) Console.WriteLine(ex.Key);
+    }
+
+    static void SomarPesos()
+    {
+        Console.WriteLine($"Total: {dicionarioTreino.Values.Sum(x => x.Peso)}kg");
+    }
+
+    static void MostrarMaisPesado()
+    {
+        if (dicionarioTreino.Count == 0) return;
+        var max = dicionarioTreino.OrderByDescending(x => x.Value.Peso).First();
+        Console.WriteLine($"Mais pesado: {max.Key} ({max.Value.Peso}kg)");
+    }
+
+    static void ExcluirExercicio()
+    {
+        Console.Write("Nome para excluir: ");
+        if (dicionarioTreino.Remove(Console.ReadLine()))
+            Console.WriteLine("Removido!");
+        else
+            Console.WriteLine("Não encontrado.");
+    }
+}
